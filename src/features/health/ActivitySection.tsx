@@ -16,6 +16,7 @@ import {
   type HealthProfile,
 } from './health-calc';
 import { addHealthActivity, deleteHealthActivity, writeHealthProfile } from './health-repo';
+import { LiveRunTrackerCard } from './LiveRunTrackerCard';
 
 const ACTIVITY_LABELS: Record<ActivityKind, string> = {
   steps: 'Langkah',
@@ -134,6 +135,8 @@ export function ActivitySection({ profile, activities }: ActivitySectionProps) {
 
   return (
     <div className="space-y-6">
+      <LiveRunTrackerCard />
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="min-w-0 space-y-5 p-5">
           <div className="flex items-start justify-between gap-3">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
@@ -11,26 +11,39 @@ import {
   type AlarmPermissions,
 } from './alarm-permissions';
 
-// Ajakan izin yang terlihat. Sebelumnya izin hanya diminta diam-diam saat alarm
-// disimpan, jadi pengguna tidak pernah melihat dialognya dan menyangka tidak ada
-// permintaan izin sama sekali.
+// Ajakan izin yang terlihat. Status dicek ulang saat kembali dari Pengaturan Android
+// (visibilitychange & focus) agar banner langsung hilang begitu izin diaktifkan.
 export function AlarmPermissionBanner() {
   const supported = alarmPermissionsSupported();
   const [state, setState] = useState<AlarmPermissions | null>(null);
   const [asking, setAsking] = useState(false);
 
+  const refresh = useCallback(() => {
+    void alarmPermissionState()
+      .then((next) => setState(next))
+      .catch(() => undefined);
+  }, []);
+
   useEffect(() => {
     if (!supported) return;
 
     let active = true;
-    void alarmPermissionState()
-      .then((next) => {
-        if (active) setState(next);
-      })
-      .catch(() => undefined);
+    const check = () => {
+      void alarmPermissionState()
+        .then((next) => {
+          if (active) setState(next);
+        })
+        .catch(() => undefined);
+    };
+
+    check();
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
 
     return () => {
       active = false;
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('focus', check);
     };
   }, [supported]);
 
@@ -49,7 +62,8 @@ export function AlarmPermissionBanner() {
       if (alarmPermissionsComplete(next)) {
         toast('Izin alarm sudah aktif.', 'success');
       } else {
-        toast(`Masih ada izin yang kurang: ${missing.join(', ')}.`, 'error');
+        // Jadwalkan cek ulang singkat untuk dialog izin yang baru tertutup.
+        window.setTimeout(refresh, 600);
       }
     } catch {
       toast('Izin alarm gagal diminta.', 'error');
