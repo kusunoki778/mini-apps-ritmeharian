@@ -70,6 +70,43 @@ const locationSchema = z.object({
   source: z.enum(['geolocation', 'search', 'default']),
 });
 
+const waterLogSchema = z.object({
+  id: z.string().min(1).max(128),
+  dateKey: z.string().min(8).max(16),
+  amountMl: z.number().int().min(1).max(5000),
+  createdAt: z.number().finite(),
+  source: z.enum(['manual', 'health-connect']).optional(),
+});
+
+const healthVitalSchema = z.object({
+  id: z.string().min(1).max(128),
+  kind: z.enum(['blood_pressure', 'blood_sugar', 'heart_rate', 'weight']),
+  measuredAt: z.number().finite(),
+  systolic: z.number().finite().optional(),
+  diastolic: z.number().finite().optional(),
+  pulse: z.number().finite().optional(),
+  glucoseMgDl: z.number().finite().optional(),
+  glucoseContext: z.enum(['fasting', 'post_meal', 'random']).optional(),
+  bpm: z.number().finite().optional(),
+  weightKg: z.number().finite().optional(),
+  note: z.string().max(500).optional(),
+  source: z.enum(['manual', 'health-connect']).optional(),
+});
+
+const healthActivitySchema = z.object({
+  id: z.string().min(1).max(128),
+  dateKey: z.string().min(8).max(16),
+  kind: z.enum(['steps', 'walk', 'run', 'workout']),
+  startedAt: z.number().finite(),
+  steps: z.number().finite().optional(),
+  distanceKm: z.number().finite().optional(),
+  durationMin: z.number().finite().optional(),
+  caloriesKcal: z.number().finite().optional(),
+  avgHeartRate: z.number().finite().optional(),
+  note: z.string().max(500).optional(),
+  source: z.enum(['manual', 'health-connect']).optional(),
+});
+
 const exportSchema = z.object({
   app: z.literal('nadi'),
   version: z.literal(1),
@@ -79,6 +116,9 @@ const exportSchema = z.object({
   notes: z.array(noteSchema).max(5000),
   events: z.array(eventSchema).max(5000),
   alarms: z.array(alarmSchema).max(500),
+  waterLogs: z.array(waterLogSchema).max(10000).optional(),
+  healthVitals: z.array(healthVitalSchema).max(10000).optional(),
+  healthActivities: z.array(healthActivitySchema).max(10000).optional(),
 });
 
 export type NadiExport = z.infer<typeof exportSchema>;
@@ -90,12 +130,16 @@ export interface ImportSummary {
 }
 
 export async function buildExport(): Promise<NadiExport> {
-  const [notes, events, alarms, stored] = await Promise.all([
-    db.notes.toArray(),
-    db.events.toArray(),
-    db.alarms.toArray(),
-    readSettings(),
-  ]);
+  const [notes, events, alarms, waterLogs, healthVitals, healthActivities, stored] =
+    await Promise.all([
+      db.notes.toArray(),
+      db.events.toArray(),
+      db.alarms.toArray(),
+      db.waterLogs.toArray(),
+      db.healthVitals.toArray(),
+      db.healthActivities.toArray(),
+      readSettings(),
+    ]);
 
   return {
     app: 'nadi',
@@ -106,6 +150,9 @@ export async function buildExport(): Promise<NadiExport> {
     notes,
     events,
     alarms,
+    waterLogs,
+    healthVitals,
+    healthActivities,
   };
 }
 
@@ -145,13 +192,27 @@ export async function importFromText(text: string): Promise<ImportSummary> {
 
   const data = result.data;
 
-  await db.transaction('rw', db.notes, db.events, db.alarms, db.settings, async () => {
-    await Promise.all([db.notes.clear(), db.events.clear(), db.alarms.clear()]);
-    await db.notes.bulkPut(data.notes);
-    await db.events.bulkPut(data.events);
-    await db.alarms.bulkPut(data.alarms);
-    await writeSettings(data.settings);
-  });
+  await db.transaction(
+    'rw',
+    [db.notes, db.events, db.alarms, db.waterLogs, db.healthVitals, db.healthActivities, db.settings],
+    async () => {
+      await Promise.all([
+        db.notes.clear(),
+        db.events.clear(),
+        db.alarms.clear(),
+        db.waterLogs.clear(),
+        db.healthVitals.clear(),
+        db.healthActivities.clear(),
+      ]);
+      await db.notes.bulkPut(data.notes);
+      await db.events.bulkPut(data.events);
+      await db.alarms.bulkPut(data.alarms);
+      if (data.waterLogs?.length) await db.waterLogs.bulkPut(data.waterLogs);
+      if (data.healthVitals?.length) await db.healthVitals.bulkPut(data.healthVitals);
+      if (data.healthActivities?.length) await db.healthActivities.bulkPut(data.healthActivities);
+      await writeSettings(data.settings);
+    },
+  );
 
   writeLocation(data.location);
 
@@ -159,15 +220,31 @@ export async function importFromText(text: string): Promise<ImportSummary> {
 }
 
 export async function clearAllData(): Promise<void> {
-  await db.transaction('rw', db.notes, db.events, db.alarms, db.settings, db.cache, async () => {
-    await Promise.all([
-      db.notes.clear(),
-      db.events.clear(),
-      db.alarms.clear(),
-      db.settings.clear(),
-      db.cache.clear(),
-    ]);
-  });
+  await db.transaction(
+    'rw',
+    [
+      db.notes,
+      db.events,
+      db.alarms,
+      db.waterLogs,
+      db.healthVitals,
+      db.healthActivities,
+      db.settings,
+      db.cache,
+    ],
+    async () => {
+      await Promise.all([
+        db.notes.clear(),
+        db.events.clear(),
+        db.alarms.clear(),
+        db.waterLogs.clear(),
+        db.healthVitals.clear(),
+        db.healthActivities.clear(),
+        db.settings.clear(),
+        db.cache.clear(),
+      ]);
+    },
+  );
 }
 
 export function clearLocalPreferences(): void {

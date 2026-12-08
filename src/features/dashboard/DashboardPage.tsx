@@ -1,4 +1,4 @@
-import { Alarm, Calculator, CaretRight, NotePencil, Ruler } from '@phosphor-icons/react';
+import { Alarm, Calculator, CaretRight, Heartbeat, NotePencil } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -16,9 +16,9 @@ import { NotesCard } from './NotesCard';
 
 const QUICK_LINKS = [
   { to: '/catatan', label: 'Catatan', icon: NotePencil },
+  { to: '/kesehatan', label: 'Kesehatan', icon: Heartbeat },
   { to: '/alarm', label: 'Alarm', icon: Alarm },
   { to: '/kalkulator', label: 'Kalkulator', icon: Calculator },
-  { to: '/tumbuh-kembang', label: 'Ideal', icon: Ruler },
 ];
 
 export default function DashboardPage() {
@@ -71,17 +71,17 @@ export default function DashboardPage() {
           <CompassCard />
 
           <Link
-            to="/tumbuh-kembang"
+            to="/kesehatan"
             className="flex items-center justify-between gap-4 rounded-card border border-line bg-surface px-5 py-4 shadow-card transition-all duration-150 hover:border-line-strong hover:bg-surface-subtle active:scale-[0.99]"
           >
             <span className="flex items-center gap-3.5">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
-                <Ruler size={20} weight="duotone" aria-hidden="true" />
+                <Heartbeat size={20} weight="duotone" aria-hidden="true" />
               </span>
               <span>
-                <span className="block text-sm font-semibold">Tinggi dan berat ideal</span>
+                <span className="block text-sm font-semibold">Kesehatan &amp; Olahraga</span>
                 <span className="block text-[13px] text-ink-muted">
-                  Panduan WHO &amp; IMT Asia-Pasifik offline.
+                  Langkah, air minum, tensi, gula darah &amp; BMI.
                 </span>
               </span>
             </span>

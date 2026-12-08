@@ -58,12 +58,59 @@ export interface CacheEntry<T> {
   payload: T;
 }
 
+export type HealthDataSource = 'manual' | 'health-connect';
+
+export interface WaterLog {
+  id: string;
+  dateKey: string;
+  amountMl: number;
+  createdAt: number;
+  source?: HealthDataSource;
+}
+
+export type VitalKind = 'blood_pressure' | 'blood_sugar' | 'heart_rate' | 'weight';
+export type BloodSugarContext = 'fasting' | 'post_meal' | 'random';
+
+export interface HealthVital {
+  id: string;
+  kind: VitalKind;
+  measuredAt: number;
+  systolic?: number;
+  diastolic?: number;
+  pulse?: number;
+  glucoseMgDl?: number;
+  glucoseContext?: BloodSugarContext;
+  bpm?: number;
+  weightKg?: number;
+  note?: string;
+  source?: HealthDataSource;
+}
+
+export type ActivityKind = 'steps' | 'walk' | 'run' | 'workout';
+
+export interface HealthActivity {
+  id: string;
+  dateKey: string;
+  kind: ActivityKind;
+  startedAt: number;
+  steps?: number;
+  distanceKm?: number;
+  durationMin?: number;
+  caloriesKcal?: number;
+  avgHeartRate?: number;
+  note?: string;
+  source?: HealthDataSource;
+}
+
 class NadiDatabase extends Dexie {
   notes!: Table<Note, string>;
   events!: Table<CalendarEvent, string>;
   alarms!: Table<Alarm, string>;
   settings!: Table<SettingRow, string>;
   cache!: Table<CacheEntry<unknown>, string>;
+  waterLogs!: Table<WaterLog, string>;
+  healthVitals!: Table<HealthVital, string>;
+  healthActivities!: Table<HealthActivity, string>;
 
   constructor() {
     super('nadi');
@@ -73,6 +120,16 @@ class NadiDatabase extends Dexie {
       alarms: 'id, enabled',
       settings: 'key',
       cache: 'key',
+    });
+    this.version(2).stores({
+      notes: 'id, pinned, updatedAt',
+      events: 'id, start',
+      alarms: 'id, enabled',
+      settings: 'key',
+      cache: 'key',
+      waterLogs: 'id, dateKey, createdAt',
+      healthVitals: 'id, kind, measuredAt',
+      healthActivities: 'id, dateKey, kind, startedAt',
     });
   }
 }

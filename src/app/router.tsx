@@ -13,7 +13,7 @@ const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'));
 const JournalPage = lazy(() => import('@/features/journal/JournalPage'));
 const CalculatorPage = lazy(() => import('@/features/calculator/CalculatorPage'));
 const AlarmsPage = lazy(() => import('@/features/alarms/AlarmsPage'));
-const GrowthPage = lazy(() => import('@/features/growth/GrowthPage'));
+const HealthPage = lazy(() => import('@/features/health/HealthPage'));
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'));
 const NotFoundPage = lazy(() => import('@/features/not-found/NotFoundPage'));
 
@@ -63,7 +63,8 @@ export const router = createBrowserRouter([
       { path: 'kalender', element: <Navigate to="/catatan" replace /> },
       { path: 'kalkulator', element: withSuspense(<CalculatorPage />) },
       { path: 'alarm', element: withSuspense(<AlarmsPage />) },
-      { path: 'tumbuh-kembang', element: withSuspense(<GrowthPage />) },
+      { path: 'kesehatan', element: withSuspense(<HealthPage />) },
+      { path: 'tumbuh-kembang', element: <Navigate to="/kesehatan?tab=tubuh" replace /> },
       { path: 'pengaturan', element: withSuspense(<SettingsPage />) },
       { path: '*', element: withSuspense(<NotFoundPage />) },
     ],

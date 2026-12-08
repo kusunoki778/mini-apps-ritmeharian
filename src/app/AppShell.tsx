@@ -1,6 +1,14 @@
 import { lazy, Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { Alarm, Calculator, GearSix, House, NotePencil, type Icon } from '@phosphor-icons/react';
+import {
+  Alarm,
+  Calculator,
+  GearSix,
+  Heartbeat,
+  House,
+  NotePencil,
+  type Icon,
+} from '@phosphor-icons/react';
 
 import { Banner } from '@/components/ui/Banner';
 import { Toaster } from '@/components/ui/Toaster';
@@ -34,6 +42,13 @@ const CalendarReminderEngine = lazy(() =>
   })),
 );
 
+// Pengingat minum air berkala (Web & Android LocalNotifications).
+const WaterReminderEngine = lazy(() =>
+  import('@/features/health/WaterReminderEngine').then((module) => ({
+    default: module.WaterReminderEngine,
+  })),
+);
+
 interface NavItem {
   to: string;
   label: string;
@@ -44,9 +59,9 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Beranda', icon: House, end: true },
   { to: '/catatan', label: 'Catatan', icon: NotePencil },
+  { to: '/kesehatan', label: 'Kesehatan', icon: Heartbeat },
   { to: '/kalkulator', label: 'Kalkulator', icon: Calculator },
   { to: '/alarm', label: 'Alarm', icon: Alarm },
-  { to: '/pengaturan', label: 'Pengaturan', icon: GearSix },
 ];
 
 export function AppShell() {
@@ -117,9 +132,50 @@ export function AppShell() {
       </aside>
 
       <div className="md:pl-64">
+        <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+          <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4 md:justify-end md:px-8">
+            <Link to="/" className="inline-flex items-center gap-2.5 md:hidden">
+              <img
+                src="/icons/icon.svg"
+                alt=""
+                aria-hidden="true"
+                className="size-7 rounded-[8px] shadow-sm"
+              />
+              <span className="text-lg font-bold leading-none tracking-tight">
+                Nadi<span className="text-accent">.</span>
+              </span>
+            </Link>
+
+            <NavLink
+              to="/pengaturan"
+              aria-label="Pengaturan"
+              title="Pengaturan"
+              className={({ isActive }) =>
+                cn(
+                  'inline-flex min-h-10 items-center gap-2 rounded-control px-3 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-accent-soft text-accent font-semibold'
+                    : 'text-ink-muted hover:bg-surface-subtle hover:text-ink',
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <GearSix
+                    size={20}
+                    weight={isActive ? 'fill' : 'regular'}
+                    aria-hidden="true"
+                  />
+                  <span className="hidden sm:inline">Pengaturan</span>
+                </>
+              )}
+            </NavLink>
+          </div>
+        </header>
+
         <main
           id="konten"
-          className="mx-auto w-full max-w-5xl px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] md:px-8 md:pb-12 md:pt-8"
+          className="mx-auto w-full max-w-5xl px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pb-12 md:pt-7"
         >
           {!online ? (
             <div className="mb-5">
@@ -176,6 +232,7 @@ export function AppShell() {
       <Suspense fallback={null}>
         <AlarmEngine />
         <CalendarReminderEngine />
+        <WaterReminderEngine />
         <NativeAlarmSync />
         <NativeAlarmOverlay />
       </Suspense>

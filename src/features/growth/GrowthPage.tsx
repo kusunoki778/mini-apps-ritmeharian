@@ -134,11 +134,19 @@ function AgeResult({ result }: { result: GrowthResult }) {
   );
 }
 
-export default function GrowthPage() {
+export function GrowthCalculatorSection({
+  initialWeightKg,
+  initialHeightCm,
+}: {
+  initialWeightKg?: number | null;
+  initialHeightCm?: number | null;
+} = {}) {
   const [sex, setSex] = useState<GrowthSex>('male');
   const [ageText, setAgeText] = useState('30');
-  const [heightText, setHeightText] = useState('');
-  const [weightText, setWeightText] = useState('');
+  const [heightDraft, setHeightDraft] = useState<string | null>(null);
+  const [weightDraft, setWeightDraft] = useState<string | null>(null);
+  const heightText = heightDraft ?? (initialHeightCm ? String(initialHeightCm) : '');
+  const weightText = weightDraft ?? (initialWeightKg ? String(initialWeightKg) : '');
   const { settings } = useSettings();
   const formula = settings.idealWeightFormula;
 
@@ -176,20 +184,6 @@ export default function GrowthPage() {
 
   return (
     <div>
-      <Link
-        to="/"
-        className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Beranda
-      </Link>
-
-      <PageHeader
-        eyebrow="Tumbuh kembang"
-        title="Tinggi dan berat ideal"
-        description="Hitung tinggi dan berat badan ideal menurut umur, jenis kelamin, dan tinggi badan."
-      />
-
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="space-y-5 p-5">
           <SegmentedControl
@@ -216,7 +210,7 @@ export default function GrowthPage() {
             inputMode="decimal"
             placeholder="170"
             value={heightText}
-            onChange={(event) => setHeightText(event.target.value)}
+            onChange={(event) => setHeightDraft(event.target.value)}
             hint={
               isChild
                 ? 'Opsional, untuk menilai tinggi menurut umur.'
@@ -229,7 +223,7 @@ export default function GrowthPage() {
             inputMode="decimal"
             placeholder="60"
             value={weightText}
-            onChange={(event) => setWeightText(event.target.value)}
+            onChange={(event) => setWeightDraft(event.target.value)}
             hint="Opsional, untuk melihat status gizi."
           />
         </Card>
@@ -273,6 +267,28 @@ export default function GrowthPage() {
           </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+export default function GrowthPage() {
+  return (
+    <div>
+      <Link
+        to="/"
+        className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
+      >
+        <ArrowLeft size={16} aria-hidden="true" />
+        Beranda
+      </Link>
+
+      <PageHeader
+        eyebrow="Tumbuh kembang"
+        title="Tinggi dan berat ideal"
+        description="Hitung tinggi dan berat badan ideal menurut umur, jenis kelamin, dan tinggi badan."
+      />
+
+      <GrowthCalculatorSection />
     </div>
   );
 }
