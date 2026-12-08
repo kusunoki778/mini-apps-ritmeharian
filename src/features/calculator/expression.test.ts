@@ -51,6 +51,14 @@ describe('evaluateExpression', () => {
     expect(() => evaluateExpression('foo(2)')).toThrow();
     expect(() => evaluateExpression('2 $ 3')).toThrow();
   });
+
+  it('menolak nama properti prototipe dan rumus terlalu bersarang atau panjang', () => {
+    expect(() => evaluateExpression('constructor')).toThrow();
+    expect(() => evaluateExpression('toString')).toThrow();
+    expect(() => evaluateExpression('valueOf')).toThrow();
+    expect(() => evaluateExpression('('.repeat(80) + '1' + ')'.repeat(80))).toThrow();
+    expect(() => evaluateExpression('1+'.repeat(300) + '1')).toThrow();
+  });
 });
 
 describe('formatResult', () => {

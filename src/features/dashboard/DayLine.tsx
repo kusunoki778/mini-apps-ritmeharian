@@ -1,3 +1,5 @@
+import { SunHorizon } from '@phosphor-icons/react';
+
 import { clockFraction, dayFraction } from './day-line';
 
 interface DayLineProps {
@@ -13,7 +15,7 @@ function percent(fraction: number): string {
 
 export function DayLine({ now, sunrise, sunset, nextEvent }: DayLineProps) {
   const fraction = dayFraction(now);
-  const visibleFraction = Math.min(0.995, Math.max(0.005, fraction));
+  const visibleFraction = Math.min(0.99, Math.max(0.01, fraction));
   const sunriseFraction = sunrise ? clockFraction(sunrise) : null;
   const sunsetFraction = sunset ? clockFraction(sunset) : null;
 
@@ -29,10 +31,10 @@ export function DayLine({ now, sunrise, sunset, nextEvent }: DayLineProps) {
 
   return (
     <section aria-label="Garis hari">
-      <div role="img" aria-label={summary} className="px-1.5">
-        <div aria-hidden="true" className="relative h-2 rounded-full bg-line">
+      <div role="img" aria-label={summary} className="px-1">
+        <div aria-hidden="true" className="relative h-2 rounded-full bg-line/80">
           <div
-            className="absolute inset-y-0 left-0 rounded-full bg-accent/30"
+            className="absolute inset-y-0 left-0 rounded-full bg-accent/45"
             style={{ width: percent(fraction) }}
           />
 
@@ -51,7 +53,7 @@ export function DayLine({ now, sunrise, sunset, nextEvent }: DayLineProps) {
           ) : null}
 
           <span
-            className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-paper bg-accent shadow-sm"
+            className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-accent shadow-sm"
             style={{ left: percent(visibleFraction) }}
           />
         </div>
@@ -59,15 +61,22 @@ export function DayLine({ now, sunrise, sunset, nextEvent }: DayLineProps) {
 
       <div
         aria-hidden="true"
-        className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[12px] text-ink-muted"
+        className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[12px] text-ink-muted"
       >
-        {sunrise ? <span>Terbit {sunrise}</span> : <span />}
-        <span className="text-ink">
+        {sunrise ? (
+          <span className="inline-flex items-center gap-1 tabular">
+            <SunHorizon size={14} className="text-accent/80" />
+            Terbit {sunrise}
+          </span>
+        ) : (
+          <span />
+        )}
+        <span className="rounded-full bg-surface/80 px-2.5 py-0.5 font-medium text-ink">
           {nextEvent
             ? `Berikutnya ${nextEvent.time} · ${nextEvent.title}`
             : 'Tidak ada agenda lagi'}
         </span>
-        {sunset ? <span>Terbenam {sunset}</span> : <span />}
+        {sunset ? <span className="tabular">Terbenam {sunset}</span> : <span />}
       </div>
     </section>
   );

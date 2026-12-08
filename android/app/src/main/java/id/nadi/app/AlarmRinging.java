@@ -26,7 +26,7 @@ final class AlarmRinging {
 
     private AlarmRinging() {}
 
-    static void start(Context context, int notificationId, long triggerAt, String label,
+    static synchronized void start(Context context, int notificationId, long triggerAt, String label,
                       String alarmId, int snoozeMinutes, String soundId, boolean vibrate,
                       int snoozeLimit, int snoozeCount) {
         JSONObject current = new JSONObject();
@@ -48,7 +48,7 @@ final class AlarmRinging {
     }
 
     // Segarkan denyut agar keadaan dianggap masih berbunyi.
-    static void touch(Context context) {
+    static synchronized void touch(Context context) {
         JSONObject current = readCurrent(context);
         if (current == null) return;
 
@@ -62,7 +62,7 @@ final class AlarmRinging {
 
     // Alarm yang benar-benar sedang berbunyi. Keadaan basi dibuang supaya tombol
     // Matikan tidak muncul untuk alarm yang sudah tidak terdengar.
-    static JSONObject current(Context context) {
+    static synchronized JSONObject current(Context context) {
         JSONObject current = readCurrent(context);
         if (current == null) return null;
 
@@ -75,14 +75,14 @@ final class AlarmRinging {
         return current;
     }
 
-    static void clear(Context context) {
+    static synchronized void clear(Context context) {
         prefs(context).edit().remove(KEY_CURRENT).apply();
     }
 
     // Catat bahwa alarm selesai berbunyi. Entri dipakai sekali oleh lapisan web lalu
     // dibuang. Tunda sengaja tidak dicatat: alarm yang ditunda masih berjalan, dan
     // pencatatan akan memicu penyelarasan ulang yang membatalkan jadwal tundanya.
-    static void recordStop(Context context, JSONObject current) {
+    static synchronized void recordStop(Context context, JSONObject current) {
         if (current == null) return;
 
         String alarmId = current.optString(AlarmScheduler.EXTRA_ALARM_ID, "");
@@ -108,7 +108,7 @@ final class AlarmRinging {
         prefs(context).edit().putString(KEY_STOPS, next.toString()).apply();
     }
 
-    static JSONArray consumeStops(Context context) {
+    static synchronized JSONArray consumeStops(Context context) {
         JSONArray stops = readStops(context);
         prefs(context).edit().remove(KEY_STOPS).apply();
         return stops;

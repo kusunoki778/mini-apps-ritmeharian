@@ -103,7 +103,8 @@ export async function fetchAirQualityFromApi(
   const timer = window.setTimeout(() => controller.abort(), AIR_TIMEOUT_MS);
   const onAbort = () => controller.abort();
 
-  signal?.addEventListener('abort', onAbort);
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener('abort', onAbort);
 
   try {
     const response = await fetch(buildAirUrl(lat, lon), { signal: controller.signal });

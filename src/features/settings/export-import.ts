@@ -23,26 +23,33 @@ const noteSchema = z.object({
 });
 
 const eventSchema = z.object({
-  id: z.string().min(1),
-  title: z.string(),
-  start: z.number(),
-  end: z.number().nullable(),
+  id: z.string().min(1).max(128),
+  title: z.string().max(500),
+  start: z.number().finite(),
+  end: z.number().finite().nullable(),
   allDay: z.boolean(),
-  note: z.string().optional(),
-  createdAt: z.number(),
-  updatedAt: z.number(),
+  note: z.string().max(5000).optional(),
+  repeat: z.enum(['none', 'daily', 'weekly', 'monthly']).optional(),
+  reminderMinutes: z.number().int().min(0).max(10080).nullable().optional(),
+  reminderSoundId: z.string().max(40).optional(),
+  reminderFiredAt: z.number().finite().optional(),
+  createdAt: z.number().finite(),
+  updatedAt: z.number().finite(),
 });
 
 const alarmSchema = z.object({
-  id: z.string().min(1),
-  label: z.string(),
+  id: z.string().min(1).max(128),
+  label: z.string().max(200),
   hour: z.number().int().min(0).max(23),
   minute: z.number().int().min(0).max(59),
-  days: z.array(z.number().int().min(0).max(6)),
+  days: z.array(z.number().int().min(0).max(6)).max(7),
   enabled: z.boolean(),
-  snoozeMinutes: z.number().int().min(0),
-  lastTriggeredAt: z.number().optional(),
-  createdAt: z.number().optional(),
+  snoozeMinutes: z.number().int().min(0).max(120),
+  vibrate: z.boolean().optional(),
+  snoozeLimit: z.number().int().min(0).max(20).optional(),
+  soundId: z.string().max(40).optional(),
+  lastTriggeredAt: z.number().finite().optional(),
+  createdAt: z.number().finite().optional(),
 });
 
 const settingsSchema = z.object({
@@ -55,11 +62,11 @@ const settingsSchema = z.object({
 });
 
 const locationSchema = z.object({
-  name: z.string(),
-  lat: z.number(),
-  lon: z.number(),
-  admin1: z.string().optional(),
-  country: z.string().optional(),
+  name: z.string().max(200),
+  lat: z.number().finite().min(-90).max(90),
+  lon: z.number().finite().min(-180).max(180),
+  admin1: z.string().max(200).optional(),
+  country: z.string().max(200).optional(),
   source: z.enum(['geolocation', 'search', 'default']),
 });
 
@@ -69,9 +76,9 @@ const exportSchema = z.object({
   exportedAt: z.string(),
   settings: settingsSchema,
   location: locationSchema,
-  notes: z.array(noteSchema),
-  events: z.array(eventSchema),
-  alarms: z.array(alarmSchema),
+  notes: z.array(noteSchema).max(5000),
+  events: z.array(eventSchema).max(5000),
+  alarms: z.array(alarmSchema).max(500),
 });
 
 export type NadiExport = z.infer<typeof exportSchema>;
@@ -120,6 +127,10 @@ export function downloadExport(data: NadiExport, filename: string): void {
 }
 
 export async function importFromText(text: string): Promise<ImportSummary> {
+  if (new Blob([text]).size > MAX_IMPORT_BYTES) {
+    throw new Error('Berkas terlalu besar. Batas 5 MB.');
+  }
+
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -136,9 +147,9 @@ export async function importFromText(text: string): Promise<ImportSummary> {
 
   await db.transaction('rw', db.notes, db.events, db.alarms, db.settings, async () => {
     await Promise.all([db.notes.clear(), db.events.clear(), db.alarms.clear()]);
-    await db.notes.bulkAdd(data.notes);
-    await db.events.bulkAdd(data.events);
-    await db.alarms.bulkAdd(data.alarms);
+    await db.notes.bulkPut(data.notes);
+    await db.events.bulkPut(data.events);
+    await db.alarms.bulkPut(data.alarms);
     await writeSettings(data.settings);
   });
 

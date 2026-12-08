@@ -19,15 +19,15 @@ export function nativeAlarmsSupported(): boolean {
   return Capacitor.isNativePlatform();
 }
 
-// Id notifikasi Android harus bilangan bulat 32 bit. Turunkan secara deterministik
-// dari kunci stabil agar alarm yang sama tidak menumpuk.
+// Id notifikasi Android harus bilangan bulat positif aman (< 100 juta) supaya
+// perhitungan requestCode (id * 10 + offset) tidak pernah overflow 32-bit int.
 export function notificationId(key: string): number {
   let hash = 0;
   for (let index = 0; index < key.length; index += 1) {
     hash = (hash * 31 + key.charCodeAt(index)) | 0;
   }
-  const positive = Math.abs(hash);
-  return positive === 0 ? 1 : positive;
+  const bounded = Math.abs(hash % 100_000_000);
+  return bounded === 0 ? 1 : bounded;
 }
 
 // Kumpulkan beberapa kemunculan berikutnya dari sebuah alarm, untuk dijadwalkan

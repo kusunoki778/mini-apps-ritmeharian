@@ -28,7 +28,8 @@ function findApk(): string | null {
 // supaya APK tidak ikut masuk ke bundel web maupun ke dalam APK native.
 function serveApk(): Plugin {
   const handler: Connect.NextHandleFunction = (req, res, next) => {
-    if (!req.url || !req.url.startsWith('/Nadi.apk')) {
+    const pathname = req.url?.split('?')[0];
+    if (pathname !== '/Nadi.apk') {
       next();
       return;
     }
@@ -45,7 +46,18 @@ function serveApk(): Plugin {
     res.setHeader('Content-Type', 'application/vnd.android.package-archive');
     res.setHeader('Content-Disposition', 'attachment; filename="Nadi.apk"');
     res.setHeader('Content-Length', size);
-    createReadStream(apk).pipe(res);
+
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
+
+    const stream = createReadStream(apk);
+    stream.on('error', () => {
+      if (!res.headersSent) res.statusCode = 500;
+      res.end();
+    });
+    stream.pipe(res);
   };
 
   return {
@@ -67,15 +79,15 @@ export default defineConfig({
     VitePWA({
       strategies: 'generateSW',
       registerType: 'prompt',
-      includeAssets: ['icons/*.png'],
+      includeAssets: ['icons/*.png', 'icons/*.svg', 'theme-init.js'],
       manifest: {
         name: 'Nadi',
         short_name: 'Nadi',
         description: 'Jam, cuaca, kualitas udara, agenda, catatan, dan alarm dalam satu dasbor.',
         start_url: '/',
         display: 'standalone',
-        background_color: '#F7F4EE',
-        theme_color: '#F7F4EE',
+        background_color: '#F6F2EB',
+        theme_color: '#F6F2EB',
         lang: 'id',
         icons: [
           {

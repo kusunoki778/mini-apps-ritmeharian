@@ -45,13 +45,22 @@ export async function searchCities(query: string, signal?: AbortSignal): Promise
   url.searchParams.set('language', 'id');
   url.searchParams.set('format', 'json');
 
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const onAbort = () => controller.abort();
 
-  const response = await fetch(url, { signal: combined });
-  if (!response.ok) {
-    throw new Error(`Pencarian kota gagal (${response.status}).`);
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener('abort', onAbort);
+
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`Pencarian kota gagal (${response.status}).`);
+    }
+
+    return mapGeocodingResponse(await response.json());
+  } finally {
+    window.clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
   }
-
-  return mapGeocodingResponse(await response.json());
 }

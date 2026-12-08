@@ -82,11 +82,13 @@ export function nextTrigger(alarm: Alarm, now: Date): number | null {
 
 export function previousTrigger(alarm: Alarm, now: Date): number | null {
   const once = isOnce(alarm.days);
-  const maxOffset = once ? 0 : 7;
+  // Cek hingga 1 hari ke belakang untuk alarm sekali pakai agar batas tengah malam (23:59 -> 00:00) tetap tertangkap.
+  const maxOffset = once ? 1 : 7;
 
   for (let offset = 0; offset <= maxOffset; offset += 1) {
     const at = candidateAt(now, alarm.hour, alarm.minute, -offset);
     if (at.getTime() > now.getTime()) continue;
+    if (once && offset > 0 && now.getTime() - at.getTime() > MISS_WINDOW_MS) continue;
     if (once || alarm.days.includes(at.getDay())) return at.getTime();
   }
 

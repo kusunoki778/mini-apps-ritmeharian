@@ -20,7 +20,7 @@ export function SegmentedControl<T extends string | number>({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex rounded-control border border-line bg-surface p-1"
+      className="inline-flex rounded-control border border-line bg-surface-subtle p-1"
     >
       {options.map((option) => {
         const isActive = option.value === value;
@@ -31,8 +31,10 @@ export function SegmentedControl<T extends string | number>({
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(option.value)}
-            className={`min-h-11 rounded-[7px] px-4 text-sm font-medium transition-colors ${
-              isActive ? 'bg-accent text-paper' : 'text-ink-muted hover:bg-paper hover:text-ink'
+            className={`min-h-10 rounded-[9px] px-4 text-sm font-semibold transition-all duration-150 ${
+              isActive
+                ? 'bg-accent text-paper shadow-sm'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             {option.label}

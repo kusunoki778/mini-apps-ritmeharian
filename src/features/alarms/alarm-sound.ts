@@ -247,12 +247,13 @@ export function startAlarmSound(soundId?: string): StopSound {
     preset.schedule(context, context.currentTime + 0.03, master);
   };
 
-  void context.resume?.();
+  void context.resume?.().catch(() => {});
   playCycle();
 
   const interval = window.setInterval(playCycle, preset.cycleMs);
 
   return () => {
+    if (stopped) return;
     stopped = true;
     window.clearInterval(interval);
 
@@ -267,7 +268,9 @@ export function startAlarmSound(soundId?: string): StopSound {
     }
 
     window.setTimeout(() => {
-      void context.close();
+      if (context.state !== 'closed') {
+        void context.close().catch(() => {});
+      }
     }, 120);
   };
 }

@@ -56,17 +56,27 @@ export function AppShell() {
     <div className="min-h-dvh bg-paper text-ink">
       <a
         href="#konten"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-elevated"
       >
         Lewati ke konten
       </a>
 
-      <aside className="hidden border-r border-line bg-surface md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-60 md:flex-col">
+      <aside className="hidden border-r border-line bg-surface md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-64 md:flex-col">
         <div className="px-6 py-7">
-          <Link to="/" className="text-xl font-bold tracking-tight">
-            Nadi<span className="text-accent">.</span>
+          <Link to="/" className="group inline-flex items-center gap-3">
+            <img
+              src="/icons/icon.svg"
+              alt=""
+              aria-hidden="true"
+              className="size-9 rounded-[11px] shadow-sm transition-transform duration-200 group-hover:scale-105"
+            />
+            <div>
+              <span className="block text-xl font-bold leading-none tracking-tight">
+                Nadi<span className="text-accent">.</span>
+              </span>
+              <span className="mt-1 block text-[12px] text-ink-muted">Ritme harianmu</span>
+            </div>
           </Link>
-          <p className="mt-1 text-[13px] text-ink-muted">Ritme harianmu</p>
         </div>
 
         <nav aria-label="Navigasi utama" className="flex-1 px-3">
@@ -78,10 +88,10 @@ export function AppShell() {
                   end={item.end}
                   className={({ isActive }) =>
                     cn(
-                      'flex min-h-11 items-center gap-3 rounded-control px-3 text-sm font-medium transition-colors',
+                      'flex min-h-11 items-center gap-3 rounded-control px-3.5 text-sm font-medium transition-all duration-150',
                       isActive
-                        ? 'bg-accent-soft text-ink'
-                        : 'text-ink-muted hover:bg-paper hover:text-ink',
+                        ? 'bg-accent-soft text-accent font-semibold'
+                        : 'text-ink-muted hover:bg-surface-subtle hover:text-ink',
                     )
                   }
                 >
@@ -101,13 +111,18 @@ export function AppShell() {
           </ul>
         </nav>
 
-        <div className="px-6 py-5 text-[12px] text-ink-muted">v0.1.0, M11</div>
+        <div className="border-t border-line px-6 py-4 text-[12px] text-ink-muted">
+          Nadi · Tersimpan di perangkat
+        </div>
       </aside>
 
-      <div className="md:pl-60">
-        <main id="konten" className="mx-auto w-full max-w-5xl px-4 pb-28 pt-8 md:px-8 md:pb-12">
+      <div className="md:pl-64">
+        <main
+          id="konten"
+          className="mx-auto w-full max-w-5xl px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] md:px-8 md:pb-12 md:pt-8"
+        >
           {!online ? (
-            <div className="mb-6">
+            <div className="mb-5">
               <Banner variant="warning">
                 Kamu sedang offline. Sebagian data mungkin tertinggal versi lama.
               </Banner>
@@ -119,9 +134,9 @@ export function AppShell() {
 
       <nav
         aria-label="Navigasi bawah"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line/90 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
-        <ul className="grid grid-cols-5">
+        <ul className="mx-auto grid max-w-lg grid-cols-5 px-1.5 py-1.5">
           {NAV_ITEMS.map((item) => (
             <li key={item.to}>
               <NavLink
@@ -129,19 +144,26 @@ export function AppShell() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium',
-                    isActive ? 'text-accent' : 'text-ink-muted',
+                    'flex min-h-14 flex-col items-center justify-center gap-1 rounded-control text-[11px] font-medium transition-colors',
+                    isActive ? 'text-accent font-semibold' : 'text-ink-muted hover:text-ink',
                   )
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <item.icon
-                      size={22}
-                      weight={isActive ? 'fill' : 'regular'}
-                      aria-hidden="true"
-                    />
-                    <span>{item.label}</span>
+                    <span
+                      className={cn(
+                        'flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150',
+                        isActive ? 'bg-accent-soft' : 'bg-transparent',
+                      )}
+                    >
+                      <item.icon
+                        size={20}
+                        weight={isActive ? 'fill' : 'regular'}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span className="leading-none">{item.label}</span>
                   </>
                 )}
               </NavLink>

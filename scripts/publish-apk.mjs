@@ -14,9 +14,8 @@ import { resolve } from 'node:path';
 
 const ASSET_NAME = 'Nadi.apk';
 const APK_CANDIDATES = [
-  'Nadi.apk',
   'android/app/build/outputs/apk/release/app-release.apk',
-  'android/app/build/outputs/apk/debug/app-debug.apk',
+  'Nadi.apk',
 ];
 
 let token = '';
@@ -90,7 +89,7 @@ async function api(path, options = {}) {
 }
 
 async function ensureRelease(slug, tag) {
-  const existing = await api(`/repos/${slug}/releases/tags/${tag}`);
+  const existing = await api(`/repos/${slug}/releases/tags/${encodeURIComponent(tag)}`);
   if (existing) return existing;
 
   console.log(`Rilis ${tag} belum ada. Membuat rilis baru.`);

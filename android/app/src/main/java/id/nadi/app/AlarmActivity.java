@@ -1,5 +1,6 @@
 package id.nadi.app;
 
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -9,6 +10,7 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.text.SimpleDateFormat;
@@ -52,17 +54,39 @@ public class AlarmActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_alarm);
 
-        final int notificationId = getIntent()
+        // Tombol kembali / gestur predictive back tidak boleh menutup layar tanpa
+        // menghentikan alarm, karena bunyi akan terus berjalan tanpa layar penghenti.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                // Abaikan sampai pengguna menekan Tunda atau Matikan.
+            }
+        });
+
+        bindAlarmIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        bindAlarmIntent(intent);
+    }
+
+    private void bindAlarmIntent(Intent intent) {
+        if (intent == null) return;
+
+        final int notificationId = intent
                 .getIntExtra(AlarmScheduler.EXTRA_NOTIFICATION_ID, 7001);
-        final long triggerAt = getIntent()
+        final long triggerAt = intent
                 .getLongExtra(AlarmScheduler.EXTRA_TRIGGER_AT, System.currentTimeMillis());
-        final int snoozeMinutes = getIntent().getIntExtra(AlarmScheduler.EXTRA_SNOOZE_MINUTES, 5);
-        final int snoozeLimit = getIntent().getIntExtra(AlarmScheduler.EXTRA_SNOOZE_LIMIT, 0);
-        final int snoozeCount = getIntent().getIntExtra(AlarmScheduler.EXTRA_SNOOZE_COUNT, 0);
-        final boolean vibrate = getIntent().getBooleanExtra(AlarmScheduler.EXTRA_VIBRATE, true);
-        final String label = getIntent().getStringExtra(AlarmScheduler.EXTRA_LABEL);
-        final String alarmId = getIntent().getStringExtra(AlarmScheduler.EXTRA_ALARM_ID);
-        String sound = getIntent().getStringExtra(AlarmScheduler.EXTRA_SOUND_ID);
+        final int snoozeMinutes = intent.getIntExtra(AlarmScheduler.EXTRA_SNOOZE_MINUTES, 5);
+        final int snoozeLimit = intent.getIntExtra(AlarmScheduler.EXTRA_SNOOZE_LIMIT, 0);
+        final int snoozeCount = intent.getIntExtra(AlarmScheduler.EXTRA_SNOOZE_COUNT, 0);
+        final boolean vibrate = intent.getBooleanExtra(AlarmScheduler.EXTRA_VIBRATE, true);
+        final String label = intent.getStringExtra(AlarmScheduler.EXTRA_LABEL);
+        final String alarmId = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID);
+        String sound = intent.getStringExtra(AlarmScheduler.EXTRA_SOUND_ID);
         final String soundId = sound == null ? AlarmScheduler.DEFAULT_SOUND_ID : sound;
 
         TextView timeView = findViewById(R.id.alarm_time);
@@ -78,6 +102,7 @@ public class AlarmActivity extends AppCompatActivity {
             // boleh ditunda lagi. Tombolnya disembunyikan.
             snoozeButton.setVisibility(View.GONE);
         } else {
+            snoozeButton.setVisibility(View.VISIBLE);
             snoozeButton.setText("Tunda " + snoozeMinutes + " menit");
             snoozeButton.setOnClickListener(view -> {
                 long next = System.currentTimeMillis() + snoozeMinutes * 60_000L;
@@ -117,12 +142,6 @@ public class AlarmActivity extends AppCompatActivity {
             AlarmService.stopWithRecord(this, false);
         }
         super.onDestroy();
-    }
-
-    @Override
-    public void onBackPressed() {
-        // Tombol kembali tidak boleh menutup layar tanpa menghentikan alarm, karena
-        // bunyi akan terus berjalan tanpa layar penghenti.
     }
 
     private static String formatTime(long millis) {

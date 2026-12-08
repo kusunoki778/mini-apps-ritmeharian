@@ -172,8 +172,19 @@ export default function SettingsPage() {
         </Section>
 
         <Section title="Tentang">
-          <p className="text-sm leading-relaxed text-ink-muted">Nadi versi 0.1.0, milestone M11.</p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+          <div className="flex items-center gap-3.5">
+            <img
+              src="/icons/icon.svg"
+              alt=""
+              aria-hidden="true"
+              className="size-11 shrink-0 rounded-xl shadow-sm"
+            />
+            <div>
+              <p className="text-sm font-bold text-ink">Nadi versi 0.1.0</p>
+              <p className="text-[12px] text-ink-muted">Ritme harianmu dalam satu layar</p>
+            </div>
+          </div>
+          <p className="mt-3.5 text-sm leading-relaxed text-ink-muted">
             {isNativeApp()
               ? 'Alarm dijadwalkan ke sistem dan berbunyi saat aplikasi tertutup, termasuk saat ponsel terkunci.'
               : 'Alarm berbunyi selama Nadi terbuka. Versi Android menjadwalkan alarm ke sistem agar tetap berbunyi saat aplikasi tertutup.'}

@@ -2,6 +2,8 @@ import { useRef, useState, type ChangeEvent } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { toast } from '@/components/ui/toast-store';
+import { syncNativeAlarms } from '@/features/alarms/alarm-scheduler';
+import { cancelNativeTimer } from '@/features/alarms/native-alarm';
 import { readLocation } from '@/features/location/location-storage';
 import { useLocationStore } from '@/features/location/location-store';
 import { DeleteDataDialog } from './DeleteDataDialog';
@@ -63,6 +65,8 @@ export function DataSection() {
   const handleDelete = async () => {
     setBusy(true);
     try {
+      await syncNativeAlarms([], new Date()).catch(() => {});
+      await cancelNativeTimer().catch(() => {});
       await clearAllData();
       clearLocalPreferences();
       toast('Semua data dihapus.', 'success');

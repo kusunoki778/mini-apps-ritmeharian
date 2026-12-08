@@ -75,8 +75,9 @@ final class AlarmSound {
     }
 
     private boolean startPlayer(Uri source) {
+        MediaPlayer next = null;
         try {
-            MediaPlayer next = new MediaPlayer();
+            next = new MediaPlayer();
             next.setAudioAttributes(new AudioAttributes.Builder()
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .setUsage(AudioAttributes.USAGE_ALARM)
@@ -88,6 +89,7 @@ final class AlarmSound {
             player = next;
             return true;
         } catch (Exception error) {
+            if (next != null) next.release();
             Log.w(TAG, "MediaPlayer gagal untuk " + source, error);
             player = null;
             return false;
@@ -104,8 +106,8 @@ final class AlarmSound {
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .setUsage(AudioAttributes.USAGE_ALARM)
                         .build());
+                next.setLooping(true);
             }
-            next.setLooping(true);
             next.play();
             ringtone = next;
             return true;

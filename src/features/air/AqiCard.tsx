@@ -48,24 +48,31 @@ export function AqiCard({ result, isPending, isError, onRetry }: AqiCardProps) {
 
   return (
     <Card className="p-5">
-      <p className="text-[13px] font-medium text-ink-muted">Kualitas udara · US AQI</p>
-
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <p className="tabular text-3xl font-bold" style={{ color: category.color }}>
-          {Math.round(current.us_aqi)}
-        </p>
-        <AqiBadge category={category} />
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
+            Kualitas udara · US AQI
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-3">
+            <p className="tabular text-4xl font-bold tracking-tight" style={{ color: category.color }}>
+              {Math.round(current.us_aqi)}
+            </p>
+            <AqiBadge category={category} />
+          </div>
+        </div>
       </div>
 
-      <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">{category.advice}</p>
+      <p className="mt-2.5 text-[13px] leading-relaxed text-ink-muted">{category.advice}</p>
 
-      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[13px]">
-        <p>
-          PM2.5 <span className="tabular font-medium">{current.pm2_5.toFixed(1)}</span>
-        </p>
-        <p>
-          PM10 <span className="tabular font-medium">{current.pm10.toFixed(1)}</span>
-        </p>
+      <div className="mt-3.5 grid grid-cols-2 gap-2">
+        <div className="rounded-control bg-surface-subtle px-3 py-2 text-[13px]">
+          <span className="text-ink-muted">PM2.5</span>
+          <span className="tabular ml-2 font-semibold text-ink">{current.pm2_5.toFixed(1)}</span>
+        </div>
+        <div className="rounded-control bg-surface-subtle px-3 py-2 text-[13px]">
+          <span className="text-ink-muted">PM10</span>
+          <span className="tabular ml-2 font-semibold text-ink">{current.pm10.toFixed(1)}</span>
+        </div>
       </div>
 
       <div className="mt-4">

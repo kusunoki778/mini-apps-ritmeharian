@@ -26,7 +26,7 @@ final class AlarmScheduler {
     static final String EXTRA_SNOOZE_LIMIT = "snoozeLimit";
     static final String EXTRA_SNOOZE_COUNT = "snoozeCount";
     static final String DEFAULT_SOUND_ID = "nadi";
-    static final int TIMER_ID = 2147483001;
+    static final int TIMER_ID = 199_999_999;
 
     private static final String PREFS = "nadi_alarm_store";
     private static final String KEY = "scheduled";
@@ -116,7 +116,7 @@ final class AlarmScheduler {
     }
 
     // Alarm yang sudah mulai berbunyi tidak lagi berstatus tunda.
-    static void markFired(Context context, int notificationId) {
+    static synchronized void markFired(Context context, int notificationId) {
         JSONArray stored = read(context);
         JSONObject target = null;
         for (int index = 0; index < stored.length(); index += 1) {

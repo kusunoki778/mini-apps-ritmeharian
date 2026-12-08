@@ -1,34 +1,48 @@
 :root,
 [data-theme='light'] {
-  --paper: #f7f4ee;
+  --paper: #f6f2eb;
   --surface: #fffdf9;
-  --ink: #1c1917;
-  --ink-muted: #57534e;
-  --line: #e7e1d8;
-  --accent: #b23a26;
-  --accent-soft: #f3d9d2;
-  --focus: #b23a26;
+  --surface-subtle: #f1ebe1;
+  --ink: #1c1815;
+  --ink-muted: #5c554e;
+  --line: #e6dfd4;
+  --line-strong: #d5cbbd;
+  --accent: #b83b24;
+  --accent-hover: #9f2f1b;
+  --accent-soft: #f7dfd8;
+  --accent-glow: rgba(184, 59, 36, 0.14);
+  --focus: #b83b24;
   --danger: #b3261e;
-  --danger-soft: #f6dad7;
-  --aqi-good: #2e7d32;
-  --aqi-moderate: #a16207;
-  --aqi-sensitive: #c05621;
+  --danger-soft: #f9dedc;
+  --shadow-card: 0 1px 2px rgba(28, 24, 21, 0.04), 0 6px 20px -10px rgba(28, 24, 21, 0.08);
+  --shadow-elevated: 0 10px 30px -12px rgba(28, 24, 21, 0.14), 0 2px 6px rgba(28, 24, 21, 0.05);
+  --hero-gradient: linear-gradient(145deg, #fffdf9 0%, #fbf3ea 58%, #f6e7dc 100%);
+  --aqi-good: #257031;
+  --aqi-moderate: #9a5b06;
+  --aqi-sensitive: #bf521d;
   --aqi-unhealthy: #b3261e;
-  --aqi-very-unhealthy: #7b3f8c;
+  --aqi-very-unhealthy: #783b8a;
   --aqi-hazardous: #6e1b2a;
 }
 
 [data-theme='dark'] {
-  --paper: #141210;
-  --surface: #1d1a17;
-  --ink: #f5f1ea;
-  --ink-muted: #aba39a;
-  --line: #2e2924;
-  --accent: #e8836f;
-  --accent-soft: #3a241f;
-  --focus: #e8836f;
+  --paper: #12100e;
+  --surface: #1c1916;
+  --surface-subtle: #24201c;
+  --ink: #f6f2eb;
+  --ink-muted: #a89f95;
+  --line: #2d2823;
+  --line-strong: #3e3730;
+  --accent: #ea8672;
+  --accent-hover: #f09988;
+  --accent-soft: #3b231d;
+  --accent-glow: rgba(234, 134, 114, 0.16);
+  --focus: #ea8672;
   --danger: #f07a72;
   --danger-soft: #3a211f;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+  --shadow-elevated: 0 12px 32px -10px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --hero-gradient: linear-gradient(145deg, #211c19 0%, #1c1715 58%, #261b18 100%);
   --aqi-good: #7cc47f;
   --aqi-moderate: #e0b44c;
   --aqi-sensitive: #f09a5b;

@@ -1,4 +1,4 @@
-import { ArrowRight, Plus } from '@phosphor-icons/react';
+import { ArrowRight, CalendarBlank, Plus } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -44,7 +44,7 @@ export function AgendaCard() {
   return (
     <section aria-labelledby="agenda-heading">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 id="agenda-heading" className="text-base font-semibold">
+        <h2 id="agenda-heading" className="text-base font-bold tracking-tight">
           Agenda terdekat
         </h2>
         <div className="flex items-center gap-2">
@@ -54,7 +54,7 @@ export function AgendaCard() {
           </Button>
           <Link
             to="/catatan"
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline"
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline"
           >
             Agenda <ArrowRight size={14} aria-hidden="true" />
           </Link>
@@ -67,24 +67,33 @@ export function AgendaCard() {
           <Skeleton className="h-3 w-2/3" />
         </Card>
       ) : upcoming.length === 0 ? (
-        <Card className="p-5 text-sm leading-relaxed text-ink-muted">
-          Belum ada agenda terdekat. Tambah satu agar harimu lebih tenang.
+        <Card className="flex items-center gap-3.5 p-5">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-ink-muted">
+            <CalendarBlank size={20} weight="duotone" aria-hidden="true" />
+          </span>
+          <p className="text-sm leading-relaxed text-ink-muted">
+            Belum ada agenda terdekat. Tambah satu agar harimu lebih tenang.
+          </p>
         </Card>
       ) : (
-        <Card className="divide-y divide-line">
-          <ul>
+        <Card className="overflow-hidden">
+          <ul className="divide-y divide-line">
             {upcoming.map((event) => (
               <li key={event.id}>
                 <button
                   type="button"
                   onClick={() => openEdit(event)}
-                  className="flex w-full items-start gap-4 px-5 py-4 text-left"
+                  className="flex w-full items-start gap-3.5 px-5 py-4 text-left transition-colors hover:bg-surface-subtle/70"
                 >
-                  <span className="tabular w-24 shrink-0 text-[13px] font-medium text-ink-muted">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 size-2 shrink-0 rounded-full bg-accent"
+                  />
+                  <span className="tabular w-24 shrink-0 text-[13px] font-semibold text-ink-muted">
                     {event.allDay ? 'Sepanjang hari' : formatEventTime(event)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{event.title}</span>
+                    <span className="block truncate text-sm font-semibold">{event.title}</span>
                     {event.note ? (
                       <span className="mt-0.5 block truncate text-[12px] text-ink-muted">
                         {event.note}

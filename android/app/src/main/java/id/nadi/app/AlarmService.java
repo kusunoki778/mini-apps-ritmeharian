@@ -294,7 +294,10 @@ public class AlarmService extends Service {
     }
 
     private void startSound(String soundId) {
-        if (sound != null) return;
+        if (sound != null) {
+            sound.stop();
+            sound = null;
+        }
         sound = new AlarmSound(this);
         sound.start(soundId);
     }
@@ -326,7 +329,9 @@ public class AlarmService extends Service {
     }
 
     private void acquireWakeLock() {
-        if (wakeLock != null) return;
+        if (wakeLock != null && wakeLock.isHeld()) {
+            wakeLock.release();
+        }
         PowerManager manager = (PowerManager) getSystemService(Context.POWER_SERVICE);
         if (manager == null) return;
         wakeLock = manager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nadi:alarm");

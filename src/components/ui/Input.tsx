@@ -15,7 +15,7 @@ export function Input({ label, error, hint, id, className, ...props }: InputProp
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={inputId} className="block text-[13px] font-medium">
+      <label htmlFor={inputId} className="block text-[13px] font-semibold text-ink">
         {label}
       </label>
       <input
@@ -23,7 +23,7 @@ export function Input({ label, error, hint, id, className, ...props }: InputProp
         aria-invalid={error ? true : undefined}
         aria-describedby={messageId}
         className={cn(
-          'min-h-11 w-full rounded-control border bg-surface px-3 text-sm placeholder:text-ink-muted/70',
+          'min-h-11 w-full rounded-control border bg-paper/60 px-3.5 text-sm transition-colors placeholder:text-ink-muted/70 focus:border-accent focus:bg-surface focus:outline-none',
           error ? 'border-danger' : 'border-line',
           className,
         )}
@@ -34,7 +34,7 @@ export function Input({ label, error, hint, id, className, ...props }: InputProp
           {error}
         </p>
       ) : hint ? (
-        <p id={`${inputId}-hint`} className="text-[13px] text-ink-muted">
+        <p id={`${inputId}-hint`} className="text-[12px] text-ink-muted">
           {hint}
         </p>
       ) : null}

@@ -8,6 +8,9 @@ type Token =
   | { type: 'name'; value: string }
   | { type: 'op'; value: string };
 
+const MAX_EXPRESSION_LENGTH = 500;
+const MAX_RECURSION_DEPTH = 64;
+
 const FUNCTIONS = new Set([
   'sin',
   'cos',
@@ -23,26 +26,34 @@ const FUNCTIONS = new Set([
   'exp',
 ]);
 
-const CONSTANTS: Record<string, number> = {
-  pi: Math.PI,
-  π: Math.PI,
-  e: Math.E,
-};
+const CONSTANTS = new Map<string, number>([
+  ['pi', Math.PI],
+  ['π', Math.PI],
+  ['e', Math.E],
+]);
+
+const NUMBER_RE = /\d*\.?\d+(?:[eE][+-]?\d+)?/y;
+const NAME_RE = /[a-zA-Zπ]+/y;
 
 function tokenize(input: string): Token[] {
+  if (input.length > MAX_EXPRESSION_LENGTH) {
+    throw new Error(`Rumus terlalu panjang (maksimal ${MAX_EXPRESSION_LENGTH} karakter).`);
+  }
+
   const tokens: Token[] = [];
   let index = 0;
 
   while (index < input.length) {
     const char = input[index];
 
-    if (char === ' ') {
+    if (/\s/.test(char)) {
       index += 1;
       continue;
     }
 
     if (/[0-9.]/.test(char)) {
-      const match = /^\d*\.?\d+(?:[eE][+-]?\d+)?/.exec(input.slice(index));
+      NUMBER_RE.lastIndex = index;
+      const match = NUMBER_RE.exec(input);
       if (!match) throw new Error(`Angka tidak valid di posisi ${index + 1}.`);
       tokens.push({ type: 'number', value: Number(match[0]) });
       index += match[0].length;
@@ -50,7 +61,8 @@ function tokenize(input: string): Token[] {
     }
 
     if (/[a-zA-Zπ]/.test(char)) {
-      const match = /^[a-zA-Zπ]+/.exec(input.slice(index));
+      NAME_RE.lastIndex = index;
+      const match = NAME_RE.exec(input);
       if (!match) throw new Error(`Nama tidak valid di posisi ${index + 1}.`);
       tokens.push({ type: 'name', value: match[0].toLowerCase() });
       index += match[0].length;
@@ -118,6 +130,7 @@ function applyFunction(name: string, argument: number, mode: AngleMode): number 
 
 class Parser {
   private position = 0;
+  private depth = 0;
 
   constructor(
     private readonly tokens: Token[],
@@ -130,6 +143,17 @@ class Parser {
       throw new Error('Ada bagian rumus yang belum selesai.');
     }
     return value;
+  }
+
+  private enter(): void {
+    this.depth += 1;
+    if (this.depth > MAX_RECURSION_DEPTH) {
+      throw new Error('Rumus terlalu bersarang.');
+    }
+  }
+
+  private leave(): void {
+    this.depth -= 1;
   }
 
   private peek(): Token | undefined {
@@ -146,11 +170,16 @@ class Parser {
   }
 
   private parseExpression(): number {
-    let value = this.parseTerm();
-    for (;;) {
-      if (this.eatOperator('+')) value += this.parseTerm();
-      else if (this.eatOperator('-')) value -= this.parseTerm();
-      else return value;
+    this.enter();
+    try {
+      let value = this.parseTerm();
+      for (;;) {
+        if (this.eatOperator('+')) value += this.parseTerm();
+        else if (this.eatOperator('-')) value -= this.parseTerm();
+        else return value;
+      }
+    } finally {
+      this.leave();
     }
   }
 
@@ -164,15 +193,25 @@ class Parser {
   }
 
   private parsePower(): number {
-    const base = this.parseUnary();
-    if (this.eatOperator('^')) return base ** this.parsePower();
-    return base;
+    this.enter();
+    try {
+      const base = this.parseUnary();
+      if (this.eatOperator('^')) return base ** this.parsePower();
+      return base;
+    } finally {
+      this.leave();
+    }
   }
 
   private parseUnary(): number {
-    if (this.eatOperator('-')) return -this.parseUnary();
-    if (this.eatOperator('+')) return this.parseUnary();
-    return this.parsePostfix();
+    this.enter();
+    try {
+      if (this.eatOperator('-')) return -this.parseUnary();
+      if (this.eatOperator('+')) return this.parseUnary();
+      return this.parsePostfix();
+    } finally {
+      this.leave();
+    }
   }
 
   private parsePostfix(): number {
@@ -197,7 +236,8 @@ class Parser {
       this.position += 1;
       const name = token.value;
 
-      if (name in CONSTANTS) return CONSTANTS[name];
+      const constant = CONSTANTS.get(name);
+      if (constant !== undefined) return constant;
       if (!FUNCTIONS.has(name)) throw new Error(`Nama "${name}" tidak dikenal.`);
 
       if (!this.eatOperator('(')) throw new Error(`Fungsi "${name}" butuh tanda kurung.`);

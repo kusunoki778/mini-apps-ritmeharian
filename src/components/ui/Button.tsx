@@ -12,10 +12,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-paper hover:opacity-90',
-  secondary: 'border border-line bg-surface text-ink hover:bg-paper',
-  ghost: 'text-ink-muted hover:bg-accent-soft hover:text-ink',
-  danger: 'bg-danger text-paper hover:opacity-90',
+  primary: 'bg-accent text-paper shadow-sm hover:bg-accent-hover active:scale-[0.98]',
+  secondary:
+    'border border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-subtle active:scale-[0.98]',
+  ghost: 'text-ink-muted hover:bg-accent-soft/70 hover:text-ink active:scale-[0.98]',
+  danger: 'bg-danger text-paper shadow-sm hover:opacity-90 active:scale-[0.98]',
 };
 
 const SIZES: Record<ButtonSize, string> = {
@@ -34,7 +35,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors',
+        'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-all duration-150',
         VARIANTS[variant],
         SIZES[size],
         className,

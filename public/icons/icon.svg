@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Rich warm terracotta-to-crimson gradient -->
+    <linearGradient id="nadi-bg" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#E3623F" />
+      <stop offset="48%" stop-color="#BA3B24" />
+      <stop offset="100%" stop-color="#7D1C10" />
+    </linearGradient>
+
+    <!-- Subtle warm radial glow behind the pulse emblem -->
+    <radialGradient id="nadi-glow" cx="44%" cy="38%" r="56%">
+      <stop offset="0%" stop-color="#FFA585" stop-opacity="0.34" />
+      <stop offset="58%" stop-color="#D95032" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#7D1C10" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Crisp warm ivory gradient for the sculptural N-pulse stroke -->
+    <linearGradient id="nadi-stroke" x1="18%" y1="18%" x2="82%" y2="85%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#FDEEE4" />
+    </linearGradient>
+
+    <!-- Soft elevation shadow under the emblem -->
+    <filter id="emblem-shadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#450C06" flood-opacity="0.38" />
+    </filter>
+  </defs>
+
+  <!-- Full-bleed background (OS / PWA applies rounding mask) -->
+  <rect width="1024" height="1024" fill="url(#nadi-bg)" />
+  <rect width="1024" height="1024" fill="url(#nadi-glow)" />
+
+  <!-- Subtle rhythmic aura rings -->
+  <circle cx="512" cy="512" r="360" fill="none" stroke="#FFFBF5" stroke-opacity="0.09" stroke-width="3.5" />
+  <circle cx="512" cy="512" r="274" fill="none" stroke="#FFFBF5" stroke-opacity="0.11" stroke-width="2.5" />
+
+  <!-- Sculptural Nadi Pulse-N Monogram (symmetric, centered inside 58% safe zone) -->
+  <g filter="url(#emblem-shadow)">
+    <!-- Continuous flowing heartbeat forming a bold, balanced "N" -->
+    <path
+      d="M 224 512
+         L 284 512
+         Q 316 512 325 480
+         L 378 308
+         Q 390 270 422 304
+         L 570 720
+         Q 598 756 616 716
+         L 668 544
+         Q 678 512 710 512"
+      fill="none"
+      stroke="url(#nadi-stroke)"
+      stroke-width="72"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Luminous living pulse dot with clean breathing gap -->
+    <circle cx="798" cy="512" r="40" fill="#FFE6C7" />
+  </g>
+</svg>

@@ -25,6 +25,9 @@ describe('ekspor dan impor', () => {
       start: 1000,
       end: 2000,
       allDay: false,
+      repeat: 'weekly',
+      reminderMinutes: 10,
+      reminderSoundId: 'fajar',
       createdAt: 1,
       updatedAt: 2,
     });
@@ -36,6 +39,9 @@ describe('ekspor dan impor', () => {
       days: [1, 2, 3, 4, 5],
       enabled: true,
       snoozeMinutes: 5,
+      vibrate: false,
+      snoozeLimit: 3,
+      soundId: 'lonceng',
     });
     await writeSettings({ ...DEFAULT_SETTINGS, clockFormat: '12h' });
 
@@ -46,7 +52,15 @@ describe('ekspor dan impor', () => {
 
     expect(summary).toEqual({ notes: 1, events: 1, alarms: 1 });
     expect((await db.notes.get('n1'))?.title).toBe('Catatan');
-    expect((await db.alarms.get('a1'))?.days).toEqual([1, 2, 3, 4, 5]);
+    const importedEvent = await db.events.get('e1');
+    expect(importedEvent?.repeat).toBe('weekly');
+    expect(importedEvent?.reminderMinutes).toBe(10);
+    expect(importedEvent?.reminderSoundId).toBe('fajar');
+    const importedAlarm = await db.alarms.get('a1');
+    expect(importedAlarm?.days).toEqual([1, 2, 3, 4, 5]);
+    expect(importedAlarm?.vibrate).toBe(false);
+    expect(importedAlarm?.snoozeLimit).toBe(3);
+    expect(importedAlarm?.soundId).toBe('lonceng');
   });
 
   it('menolak berkas yang bukan JSON', async () => {

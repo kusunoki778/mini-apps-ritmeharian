@@ -36,9 +36,12 @@ public class NativeAlarmPlugin extends Plugin {
         try {
             for (int index = 0; index < alarms.length(); index += 1) {
                 JSONObject item = alarms.getJSONObject(index);
+                int id = item.has("id")
+                        ? item.optInt("id", 1)
+                        : item.optInt(AlarmScheduler.EXTRA_NOTIFICATION_ID, 1);
                 AlarmScheduler.schedule(
                         getContext(),
-                        item.optInt(AlarmScheduler.EXTRA_NOTIFICATION_ID, 1),
+                        id,
                         item.optLong("at", 0),
                         item.optString(AlarmScheduler.EXTRA_LABEL, "Alarm"),
                         item.optString(AlarmScheduler.EXTRA_ALARM_ID, ""),
@@ -228,7 +231,11 @@ public class NativeAlarmPlugin extends Plugin {
                     Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                     Uri.parse("package:" + getContext().getPackageName()));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(intent);
+            try {
+                getContext().startActivity(intent);
+            } catch (android.content.ActivityNotFoundException error) {
+                openAppDetailsFallback();
+            }
         }
         call.resolve();
     }
@@ -240,8 +247,24 @@ public class NativeAlarmPlugin extends Plugin {
                     Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
                     Uri.parse("package:" + getContext().getPackageName()));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(intent);
+            try {
+                getContext().startActivity(intent);
+            } catch (android.content.ActivityNotFoundException error) {
+                openAppDetailsFallback();
+            }
         }
         call.resolve();
+    }
+
+    private void openAppDetailsFallback() {
+        try {
+            Intent fallback = new Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getContext().getPackageName()));
+            fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(fallback);
+        } catch (android.content.ActivityNotFoundException ignored) {
+            // Perangkat tidak menyediakan layar pengaturan aplikasi.
+        }
     }
 }

@@ -190,4 +190,11 @@ describe('decideAlarm', () => {
 
     expect(decideAlarm(alarm({ createdAt }), now).type).toBe('missed');
   });
+
+  it('menangkap alarm sekali pakai 23:59 saat melewati tengah malam', () => {
+    const midnightAlarm = alarm({ hour: 23, minute: 59, days: [] });
+    const now = new Date(2026, 10, 27, 0, 0, 0);
+
+    expect(decideAlarm(midnightAlarm, now).type).toBe('ring');
+  });
 });

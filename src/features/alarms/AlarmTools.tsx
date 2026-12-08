@@ -1,6 +1,7 @@
 import { ClockCounterClockwise, Timer as TimerIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 
+import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { RingScreen } from '@/features/alarms/RingScreen';
@@ -8,47 +9,73 @@ import { startAlarmSound } from '@/features/alarms/alarm-sound';
 import { useAlarmSoundId } from '@/features/settings/useSettings';
 import { fullAlarmSupported, scheduleNativeTimer, cancelNativeTimer } from './native-alarm';
 
+const MAX_TIMER_SECONDS = 99 * 3600 + 59 * 60 + 59;
+const TIMER_PRESETS = [
+  { label: '1 mnt', minutes: '1' },
+  { label: '5 mnt', minutes: '5' },
+  { label: '10 mnt', minutes: '10' },
+  { label: '25 mnt', minutes: '25' },
+];
+
 function formatDuration(seconds: number) {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const rest = seconds % 60;
+  const safe = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const rest = safe % 60;
   return [hours, minutes, rest].map((value) => String(value).padStart(2, '0')).join(':');
 }
 
 function Stopwatch() {
   const [running, setRunning] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const baseElapsedRef = useRef(0);
+  const startedAtRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!running) return;
-    const id = window.setInterval(() => setElapsed((value) => value + 1), 1000);
-    return () => window.clearInterval(id);
+    startedAtRef.current = Date.now();
+    const id = window.setInterval(() => {
+      if (startedAtRef.current === null) return;
+      const delta = Math.floor((Date.now() - startedAtRef.current) / 1000);
+      setElapsed(baseElapsedRef.current + delta);
+    }, 250);
+    return () => {
+      window.clearInterval(id);
+      if (startedAtRef.current !== null) {
+        baseElapsedRef.current += Math.floor((Date.now() - startedAtRef.current) / 1000);
+        startedAtRef.current = null;
+      }
+    };
   }, [running]);
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 text-sm font-semibold">
-        <ClockCounterClockwise size={18} aria-hidden="true" /> Stopwatch
+    <div className="flex flex-col justify-between space-y-4">
+      <div className="space-y-3">
+        <div className="flex items-center gap-2 text-sm font-bold">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
+            <ClockCounterClockwise size={17} weight="duotone" aria-hidden="true" />
+          </span>
+          <span>Stopwatch</span>
+        </div>
+        <p className="font-mono text-4xl font-bold tracking-tight tabular-nums">
+          {formatDuration(elapsed)}
+        </p>
       </div>
-      <p className="font-mono text-3xl tabular-nums">{formatDuration(elapsed)}</p>
       <div className="flex gap-2">
-        <button
-          type="button"
-          className="min-h-11 rounded-control bg-accent px-4 text-sm font-semibold text-paper"
-          onClick={() => setRunning((value) => !value)}
-        >
+        <Button onClick={() => setRunning((value) => !value)}>
           {running ? 'Jeda' : 'Mulai'}
-        </button>
-        <button
-          type="button"
-          className="min-h-11 rounded-control border border-line px-4 text-sm"
+        </Button>
+        <Button
+          variant="secondary"
           onClick={() => {
             setRunning(false);
+            baseElapsedRef.current = 0;
+            startedAtRef.current = null;
             setElapsed(0);
           }}
         >
           Reset
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -63,12 +90,16 @@ function Timer() {
   const [running, setRunning] = useState(false);
   const [ringing, setRinging] = useState(false);
   const stopSoundRef = useRef<() => void>(() => {});
+  const endAtRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!running || remaining === null) return;
+    if (!running || endAtRef.current === null) return;
     const id = window.setInterval(() => {
-      if (remaining <= 1) {
+      if (endAtRef.current === null) return;
+      const next = Math.ceil((endAtRef.current - Date.now()) / 1000);
+      if (next <= 0) {
         setRunning(false);
+        endAtRef.current = null;
         // Di dalam APK, alarm native yang berbunyi. Hitungan web kembali ke awal
         // supaya siap dipakai lagi setelah alarm dimatikan.
         if (fullAlarmSupported()) {
@@ -79,10 +110,10 @@ function Timer() {
         setRinging(true);
         return;
       }
-      setRemaining(remaining - 1);
-    }, 1000);
+      setRemaining(next);
+    }, 250);
     return () => window.clearInterval(id);
-  }, [running, remaining]);
+  }, [running]);
 
   useEffect(() => {
     if (!ringing) return;
@@ -98,70 +129,105 @@ function Timer() {
     };
   }, [ringing, soundId]);
 
-  const start = () => {
+  const toggleStartPause = () => {
+    if (running) {
+      if (endAtRef.current !== null) {
+        setRemaining(Math.max(1, Math.ceil((endAtRef.current - Date.now()) / 1000)));
+      }
+      endAtRef.current = null;
+      setRunning(false);
+      void cancelNativeTimer().catch(() => {});
+      return;
+    }
+
+    const h = Number(hours);
+    const m = Number(minutes);
+    const s = Number(seconds);
     const typed =
-      (Number(hours) || 0) * 3600 + (Number(minutes) || 0) * 60 + (Number(seconds) || 0);
-    const value = Math.max(1, Math.floor(typed));
+      (Number.isFinite(h) ? Math.max(0, h) : 0) * 3600 +
+      (Number.isFinite(m) ? Math.max(0, m) : 0) * 60 +
+      (Number.isFinite(s) ? Math.max(0, s) : 0);
+    const value = Math.min(MAX_TIMER_SECONDS, Math.max(1, Math.floor(typed)));
     const duration = remaining && remaining > 0 ? remaining : value;
+    endAtRef.current = Date.now() + duration * 1000;
     setRemaining(duration);
     setRunning(true);
-    if (fullAlarmSupported())
-      void scheduleNativeTimer(Date.now() + duration * 1000, 'Timer', soundId);
+    if (fullAlarmSupported()) {
+      void scheduleNativeTimer(endAtRef.current, 'Timer', soundId).catch(() => {});
+    }
   };
 
   const reset = () => {
     setRunning(false);
+    endAtRef.current = null;
     setRemaining(null);
     setRinging(false);
-    void cancelNativeTimer();
+    void cancelNativeTimer().catch(() => {});
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2 text-sm font-semibold">
-        <TimerIcon size={18} aria-hidden="true" /> Timer
+    <div className="space-y-4 border-t border-line pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+      <div className="flex items-center gap-2 text-sm font-bold">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
+          <TimerIcon size={17} weight="duotone" aria-hidden="true" />
+        </span>
+        <span>Timer</span>
       </div>
+
       {remaining === null ? (
-        <div className="grid grid-cols-3 gap-2">
-          <Input
-            label="Jam"
-            inputMode="numeric"
-            value={hours}
-            onChange={(event) => setHours(event.target.value)}
-          />
-          <Input
-            label="Menit"
-            inputMode="numeric"
-            value={minutes}
-            onChange={(event) => setMinutes(event.target.value)}
-          />
-          <Input
-            label="Detik"
-            inputMode="numeric"
-            value={seconds}
-            onChange={(event) => setSeconds(event.target.value)}
-          />
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-1.5">
+            {TIMER_PRESETS.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => {
+                  setHours('0');
+                  setMinutes(preset.minutes);
+                  setSeconds('0');
+                }}
+                className="rounded-full border border-line bg-surface-subtle px-2.5 py-1 text-[12px] font-semibold text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <Input
+              label="Jam"
+              inputMode="numeric"
+              value={hours}
+              onChange={(event) => setHours(event.target.value)}
+            />
+            <Input
+              label="Menit"
+              inputMode="numeric"
+              value={minutes}
+              onChange={(event) => setMinutes(event.target.value)}
+            />
+            <Input
+              label="Detik"
+              inputMode="numeric"
+              value={seconds}
+              onChange={(event) => setSeconds(event.target.value)}
+            />
+          </div>
         </div>
       ) : (
-        <p className="font-mono text-3xl tabular-nums">{formatDuration(remaining)}</p>
+        <p className="font-mono text-4xl font-bold tracking-tight tabular-nums">
+          {formatDuration(remaining)}
+        </p>
       )}
+
       <div className="flex gap-2">
-        <button
-          type="button"
-          className="min-h-11 rounded-control bg-accent px-4 text-sm font-semibold text-paper"
-          onClick={start}
-        >
-          {running ? 'Lanjut' : 'Mulai'}
-        </button>
-        <button
-          type="button"
-          className="min-h-11 rounded-control border border-line px-4 text-sm"
-          onClick={reset}
-        >
+        <Button onClick={toggleStartPause}>
+          {running ? 'Jeda' : remaining !== null ? 'Lanjut' : 'Mulai'}
+        </Button>
+        <Button variant="secondary" onClick={reset}>
           Reset
-        </button>
+        </Button>
       </div>
-      <p className="text-[13px] text-ink-muted">
+      <p className="text-[12px] text-ink-muted">
         {fullAlarmSupported()
           ? 'Timer native tetap berbunyi saat Nadi tertutup.'
           : 'Timer web berjalan selama halaman terbuka.'}
@@ -175,7 +241,7 @@ function Timer() {
           onDismiss={() => {
             setRinging(false);
             setRemaining(null);
-            void cancelNativeTimer();
+            void cancelNativeTimer().catch(() => {});
           }}
           hint="Tekan Matikan untuk menghentikan bunyi."
         />
@@ -186,7 +252,7 @@ function Timer() {
 
 export function AlarmTools() {
   return (
-    <Card className="mt-6 grid gap-6 p-5 sm:grid-cols-2">
+    <Card className="mb-6 mt-5 grid gap-6 p-5 sm:grid-cols-2">
       <Stopwatch />
       <Timer />
     </Card>

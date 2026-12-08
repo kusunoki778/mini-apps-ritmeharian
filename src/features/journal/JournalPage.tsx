@@ -10,12 +10,12 @@ export default function JournalPage() {
       <PageHeader
         eyebrow="Catatan"
         title="Agenda dan catatan"
-        description="Atur jadwal di kalender, tulis catatan di bawahnya. Agenda bisa dipasangi nada dering. Semua tersimpan di perangkat ini."
+        description="Atur jadwal di kalender dan simpan catatan harianmu, semuanya lokal di perangkat."
       />
 
       <CalendarBoard />
 
-      <div className="mt-10">
+      <div className="mt-8">
         <NotesBoard />
       </div>
     </div>

@@ -16,14 +16,14 @@ export function ApkInstallBanner() {
   }
 
   return (
-    <div className="mb-6">
+    <div>
       <Banner
         action={
-          <div className="flex items-center gap-1">
+          <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
             <a
               href={availability.url}
               download={APK_FILE_NAME}
-              className="inline-flex min-h-11 items-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-paper"
+              className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-paper shadow-sm transition-colors hover:bg-accent-hover sm:flex-initial"
             >
               <DownloadSimple size={18} aria-hidden="true" />
               Unduh APK
@@ -35,7 +35,7 @@ export function ApkInstallBanner() {
                 writeApkBannerDismissed();
                 setDismissed(true);
               }}
-              className="flex size-11 items-center justify-center rounded-control text-ink-muted transition-colors hover:text-ink"
+              className="flex size-10 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink"
             >
               <X size={16} aria-hidden="true" />
             </button>

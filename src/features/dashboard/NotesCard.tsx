@@ -28,7 +28,7 @@ export function NotesCard() {
   return (
     <section aria-labelledby="catatan-heading">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 id="catatan-heading" className="text-base font-semibold">
+        <h2 id="catatan-heading" className="text-base font-bold tracking-tight">
           Catatan terakhir
         </h2>
         <div className="flex items-center gap-2">
@@ -38,7 +38,7 @@ export function NotesCard() {
           </Button>
           <Link
             to="/catatan"
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:underline"
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline"
           >
             Semua catatan <ArrowRight size={14} aria-hidden="true" />
           </Link>
@@ -51,26 +51,29 @@ export function NotesCard() {
           <Skeleton className="h-3 w-2/3" />
         </Card>
       ) : notes.length === 0 ? (
-        <Card className="p-5 text-sm leading-relaxed text-ink-muted">
-          Belum ada catatan. Tulis satu hal yang ingin kamu ingat.
+        <Card className="flex items-center gap-3.5 p-5">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-ink-muted">
+            <NotePencil size={20} weight="duotone" aria-hidden="true" />
+          </span>
+          <p className="text-sm leading-relaxed text-ink-muted">
+            Belum ada catatan. Tulis satu hal yang ingin kamu ingat.
+          </p>
         </Card>
       ) : (
-        <Card className="divide-y divide-line">
-          <ul>
+        <Card className="overflow-hidden">
+          <ul className="divide-y divide-line">
             {notes.map((note) => (
               <li key={note.id}>
                 <button
                   type="button"
                   onClick={() => openEdit(note)}
-                  className="flex w-full items-start gap-3 px-5 py-4 text-left"
+                  className="flex w-full items-start gap-3 px-5 py-4 text-left transition-colors hover:bg-surface-subtle/70"
                 >
-                  <NotePencil
-                    size={18}
-                    aria-hidden="true"
-                    className="mt-0.5 shrink-0 text-ink-muted"
-                  />
+                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-subtle text-accent">
+                    <NotePencil size={16} weight="duotone" aria-hidden="true" />
+                  </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2 text-sm font-medium">
+                    <span className="flex items-center gap-2 text-sm font-semibold">
                       <span className="truncate">{note.title}</span>
                       {note.pinned ? (
                         <PushPin

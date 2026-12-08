@@ -22,12 +22,13 @@ export function Sheet({ open, onClose, title, description, children, footer }: S
       ref={ref}
       onClick={handleBackdropClick}
       aria-labelledby={titleId}
-      className="m-0 mt-auto w-full max-w-none rounded-t-[20px] border border-line bg-surface p-0 text-ink backdrop:bg-black/50 sm:m-auto sm:w-[min(92vw,32rem)] sm:rounded-card"
+      className="m-0 mt-auto w-full max-w-none rounded-t-[24px] border border-line bg-surface p-0 text-ink shadow-elevated backdrop:bg-black/55 backdrop:backdrop-blur-[2px] sm:m-auto sm:w-[min(92vw,32rem)] sm:rounded-card"
     >
-      <div className="max-h-[85dvh] overflow-y-auto p-5 md:p-6">
+      <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-line-strong sm:hidden" aria-hidden="true" />
+      <div className="max-h-[85dvh] overflow-y-auto p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id={titleId} className="text-lg font-semibold">
+            <h2 id={titleId} className="text-lg font-bold tracking-tight">
               {title}
             </h2>
             {description ? (
